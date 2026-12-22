@@ -32,7 +32,7 @@ export default function RegisterPage() {
           .maybeSingle();
 
         if (existingPhone) {
-          setError('Yeh phone number pehle se registered hai.');
+          setError('This phone number is already registered.');
           setLoading(false);
           return;
         }
@@ -57,7 +57,7 @@ export default function RegisterPage() {
       }
 
       if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        setError('Yeh email pehle se registered hai. Login karein.');
+        setError('This email is already registered. Please log in.');
         setLoading(false);
         return;
       }
@@ -79,9 +79,9 @@ export default function RegisterPage() {
         }
       }
 
-      setMessage('Buyer account ban gaya! Seller banne ke liye profile menu mein jayein.');
+      setMessage('Buyer account created! Go to the profile menu to become a seller.');
     } catch (err) {
-      setError(err?.message || 'Signup mein error aaya.');
+      setError(err?.message || 'Something went wrong during sign up. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -145,7 +145,7 @@ export default function RegisterPage() {
           disabled={loading}
           style={{ padding: 12, background: '#000', color: '#fff', borderRadius: 6, cursor: 'pointer' }}
         >
-          {loading ? 'Loading...' : 'Create Buyer Account'}
+          {loading ? 'Creating account...' : 'Create Buyer Account'}
         </button>
       </form>
 
@@ -158,13 +158,13 @@ export default function RegisterPage() {
       </button>
 
       <p style={{ marginTop: 14, fontSize: 14 }}>
-        Pehle se account hai?{' '}
+        Already have an account?{' '}
         <button
           type="button"
           onClick={() => router.push('/login')}
           style={{ color: 'blue', textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
         >
-          Login
+          Log in
         </button>
       </p>
     </div>
