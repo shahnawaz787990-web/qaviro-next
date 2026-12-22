@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -9,26 +9,37 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setMessage('');
     setLoading(true);
 
-    const { error: loginError } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
+    try {
+      const cleanEmail = email.trim().toLowerCase();
 
-    setLoading(false);
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
 
-    if (loginError) {
-      setError(loginError.message);
-      return;
+      if (signInError) {
+        setError(signInError.message || 'Invalid email or password.');
+        setLoading(false);
+        return;
+      }
+
+      setMessage('Login successful. Redirecting...');
+      router.push('/');
+      router.refresh();
+    } catch (err) {
+      setError(err?.message || 'Something went wrong during login. Please try again.');
+    } finally {
+      setLoading(false);
     }
-
-    router.push('/');
   };
 
   const handleGoogleLogin = async () => {
@@ -39,7 +50,9 @@ export default function LoginPage() {
         redirectTo: `${window.location.origin}/auth/callback`,
       },
     });
-    if (oauthError) setError(oauthError.message);
+    if (oauthError) {
+      setError(oauthError.message || 'Unable to continue with Google.');
+    }
   };
 
   return (
@@ -65,6 +78,7 @@ export default function LoginPage() {
         />
 
         {error && <p style={{ color: 'red', fontSize: 14 }}>{error}</p>}
+        {message && <p style={{ color: 'green', fontSize: 14 }}>{message}</p>}
 
         <button
           type="submit"
@@ -84,13 +98,13 @@ export default function LoginPage() {
       </button>
 
       <p style={{ marginTop: 14, fontSize: 14 }}>
-        Naya account banana hai?{' '}
+        Don&apos;t have an account?{' '}
         <button
           type="button"
           onClick={() => router.push('/register')}
           style={{ color: 'blue', textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
         >
-          Sign Up
+          Sign up
         </button>
       </p>
     </div>
